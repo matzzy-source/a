@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trening słówek PL → EN (Unit 2)</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --ok: #16a34a;
+      --ok-bg: #dcfce7;
+      --err: #dc2626;
+      --err-bg: #fee2e2;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 640px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    }
+
+    .top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      margin: 0;
+    }
+
+    select, button {
+      font: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      cursor: pointer;
+    }
+
+    select {
+      background: #fff;
+      color: var(--text);
+      max-width: 100%;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: #eff6ff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .pl-word {
+      font-size: 1.55rem;
+      font-weight: 700;
+      margin: 6px 0 18px;
+      line-height: 1.25;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      font-size: 1.1rem;
+      padding: 13px 15px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--primary);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    button.primary:hover {
+      background: var(--primary-hover);
+    }
+
+    button.secondary {
+      background: #fff;
+      color: var(--text);
+    }
+
+    button.secondary:hover {
+      background: #f8fafc;
+    }
+
+    .feedback {
+      margin-top: 16px;
+      padding: 13px 15px;
+      border-radius: 12px;
+      display: none;
+      line-height: 1.45;
+    }
+
+    .feedback.ok {
+      display: block;
+      background: var(--ok-bg);
+      color: #14532d;
+      border: 1px solid #86efac;
+    }
+
+    .feedback.err {
+      display: block;
+      background: var(--err-bg);
+      color: #7f1d1d;
+      border: 1px solid #fca5a5;
+    }
+
+    .summary {
+      display: none;
+    }
+
+    .summary h2 {
+      margin-top: 0;
+    }
+
+    .wrong-list {
+      margin: 12px 0 20px;
+      padding-left: 20px;
+    }
+
+    .wrong-list li {
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top">
+      <h1>Słówka PL → EN</h1>
+      <select id="sectionFilter" aria-label="Wybierz sekcję">
+        <option value="ALL">Wszystkie sekcje</option>
+      </select>
+    </div>
+
+    <div id="quizView">
+      <div class="stats">
+        <span id="progressText">Słówko 1 / 1</span>
+        <span id="scoreText">Poprawne: 0</span>
+      </div>
+
+      <span class="badge" id="sectionBadge">Sekcja</span>
+      <div class="pl-word" id="plWord">...</div>
+
+      <input
+        type="text"
+        id="enInput"
+        placeholder="Wpisz tłumaczenie po angielsku i wciśnij Enter..."
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+      />
+
+      <div class="actions">
+        <button class="primary" id="checkBtn">Sprawdź</button>
+        <button class="secondary" id="hintBtn">Pokaż odpowiedź</button>
+        <button class="secondary" id="shuffleBtn">Pomieszaj</button>
+      </div>
+
+      <div class="feedback" id="feedback"></div>
+    </div>
+
+    <div class="summary" id="summaryView">
+      <h2>Podsumowanie rundy</h2>
+      <p id="finalScore"></p>
+      <ul class="wrong-list" id="wrongList"></ul>
+      <div class="actions">
+        <button class="primary" id="restartAllBtn">Zacznij od nowa</button>
+        <button class="secondary" id="retryWrongBtn">Powtórz tylko błędne</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WORDS = [
+      // Vocabulary MP3 10
+      { section: "Vocabulary MP3 10", pl: "księgowy", en: ["accountant"] },
+      { section: "Vocabulary MP3 10", pl: "architekt", en: ["architect"] },
+      { section: "Vocabulary MP3 10", pl: "źle płatny", en: ["badly paid"] },
+      { section: "Vocabulary MP3 10", pl: "zarządzać czymś", en: ["be in charge of sth", "be in charge of something"] },
+      { section: "Vocabulary MP3 10", pl: "kosmetyczka", en: ["beautician"] },
+      { section: "Vocabulary MP3 10", pl: "szef", en: ["boss"] },
+      { section: "Vocabulary MP3 10", pl: "biznesmen", en: ["businessman"] },
+      { section: "Vocabulary MP3 10", pl: "bizneswoman", en: ["businesswoman"] },
+      { section: "Vocabulary MP3 10", pl: "kariera zawodowa", en: ["career"] },
+      { section: "Vocabulary MP3 10", pl: "zmienić pracę", en: ["change jobs"] },
+      { section: "Vocabulary MP3 10", pl: "aptekarz, chemik", en: ["chemist"] },
+      { section: "Vocabulary MP3 10", pl: "komik", en: ["comedian"] },
+      { section: "Vocabulary MP3 10", pl: "firma", en: ["company"] },
+      { section: "Vocabulary MP3 10", pl: "dyrektor firmy", en: ["company director", "director"] },
+      { section: "Vocabulary MP3 10", pl: "doradca", en: ["counsellor", "counselor"] },
+      { section: "Vocabulary MP3 10", pl: "obsługiwać klientów", en: ["deal with clients"] },
+      { section: "Vocabulary MP3 10", pl: "dobrze zarabiać", en: ["earn a good salary"] },
+      { section: "Vocabulary MP3 10", pl: "redaktor", en: ["editor"] },
+      { section: "Vocabulary MP3 10", pl: "elektryk", en: ["electrician"] },
+      { section: "Vocabulary MP3 10", pl: "kierownik", en: ["executive"] },
+      { section: "Vocabulary MP3 10", pl: "na pełny etat", en: ["full-time"] },
+      { section: "Vocabulary MP3 10", pl: "dostać awans", en: ["get a promotion"] },
+      { section: "Vocabulary MP3 10", pl: "rekruter", en: ["headhunter"] },
+      { section: "Vocabulary MP3 10", pl: "wymagać czegoś", en: ["involve"] },
+      { section: "Vocabulary MP3 10", pl: "dziennikarz", en: ["journalist"] },
+      { section: "Vocabulary MP3 10", pl: "bibliotekarz", en: ["librarian"] },
+      { section: "Vocabulary MP3 10", pl: "zarządzać", en: ["manage"] },
+      { section: "Vocabulary MP3 10", pl: "niania", en: ["nanny"] },
+      { section: "Vocabulary MP3 10", pl: "powieściopisarz", en: ["novelist"] },
+      { section: "Vocabulary MP3 10", pl: "na część etatu", en: ["part-time"] },
+      { section: "Vocabulary MP3 10", pl: "lekarz", en: ["physician"] },
+      { section: "Vocabulary MP3 10", pl: "polityk", en: ["politician"] },
+      { section: "Vocabulary MP3 10", pl: "prezenter", en: ["presenter"] },
+      { section: "Vocabulary MP3 10", pl: "programista", en: ["programmer"] },
+      { section: "Vocabulary MP3 10", pl: "możliwości awansu", en: ["promotion opportunities"] },
+      { section: "Vocabulary MP3 10", pl: "odejść z pracy", en: ["quit your job"] },
+      { section: "Vocabulary MP3 10", pl: "recepcjonista", en: ["receptionist"] },
+      { section: "Vocabulary MP3 10", pl: "stałe godziny", en: ["regular hours"] },
+      { section: "Vocabulary MP3 10", pl: "odpowiedzialność", en: ["responsibility"] },
+      { section: "Vocabulary MP3 10", pl: "pensja", en: ["salary"] },
+      { section: "Vocabulary MP3 10", pl: "przedstawiciel handlowy", en: ["sales representative"] },
+      { section: "Vocabulary MP3 10", pl: "samozatrudniony", en: ["self-employed"] },
+      { section: "Vocabulary MP3 10", pl: "żołnierz", en: ["soldier"] },
+      { section: "Vocabulary MP3 10", pl: "stresujący", en: ["stressful"] },
+      { section: "Vocabulary MP3 10", pl: "chirurg", en: ["surgeon"] },
+      { section: "Vocabulary MP3 10", pl: "technik", en: ["technician"] },
+      { section: "Vocabulary MP3 10", pl: "pracować w zespole", en: ["work in a team"] },
+      { section: "Vocabulary MP3 10", pl: "pracować na zewnątrz", en: ["work outside"] },
+      { section: "Vocabulary MP3 10", pl: "pracować po godzinach", en: ["work overtime"] },
+
+      // Grammar 1 MP3 11
+      { section: "Grammar 1 MP3 11", pl: "tester gier komputerowych", en: ["computer games tester"] },
+      { section: "Grammar 1 MP3 11", pl: "wypełnić formularz zgłoszeniowy", en: ["fill in an application"] },
+
+      // Listening and vocabulary MP3 12
+      { section: "Listening and vocabulary MP3 12", pl: "podejście", en: ["approach"] },
+      { section: "Listening and vocabulary MP3 12", pl: "nastawienie", en: ["attitude"] },
+      { section: "Listening and vocabulary MP3 12", pl: "przyjemna atmosfera", en: ["fun atmosphere"] },
+      { section: "Listening and vocabulary MP3 12", pl: "dostawać wypłatę", en: ["get paid"] },
+      { section: "Listening and vocabulary MP3 12", pl: "nowoczesny sprzęt", en: ["modern equipment"] },
+      { section: "Listening and vocabulary MP3 12", pl: "motywować", en: ["motivate"] },
+      { section: "Listening and vocabulary MP3 12", pl: "motywacja", en: ["motivation"] },
+      { section: "Listening and vocabulary MP3 12", pl: "otwarta przestrzeń biurowa", en: ["open-plan office"] },
+      { section: "Listening and vocabulary MP3 12", pl: "zdrzemnąć się", en: ["take a power nap"] },
+      { section: "Listening and vocabulary MP3 12", pl: "robić regularne przerwy", en: ["take regular breaks"] },
+      { section: "Listening and vocabulary MP3 12", pl: "atmosfera pracy", en: ["working atmosphere"] },
+      { section: "Listening and vocabulary MP3 12", pl: "środowisko pracy", en: ["working environment"] },
+      { section: "Listening and vocabulary MP3 12", pl: "kolega z pracy", en: ["workmate"] },
+      { section: "Listening and vocabulary MP3 12", pl: "miejsce pracy", en: ["workplace"] },
+
+      // Grammar 2 MP3 13
+      { section: "Grammar 2 MP3 13", pl: "rzucić szkołę", en: ["drop out of school"] },
+      { section: "Grammar 2 MP3 13", pl: "dostać podwyżkę", en: ["get a pay rise"] },
+
+      // Reading and vocabulary MP3 14
+      {
